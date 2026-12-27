@@ -48,7 +48,7 @@ async function main() {
   const metadata=[
     '<meta property="og:type" content="website">',
     '<meta property="og:title" content="文明的指纹 · 不可抵达">',
-    '<meta property="og:description" content="放大这枚指纹，沿着红色的脊线走进一座城市。">',
+    '<meta property="og:description" content="放大这枚指纹，沿着红色的脊线走进一座城市。免费分享，禁止商用。">',
     '<meta property="og:image" content="https://zhangchuancheng.github.io/cosmic-triptych/work/fall_atlas/preview.jpg">',
     '<meta property="og:image:alt" content="由街道和楼群构成的红色指纹">',
     '<link rel="icon" href="data:,">'

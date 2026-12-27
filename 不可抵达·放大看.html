@@ -44,6 +44,18 @@ svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.5;fill:none}
   #stops button{width:100%;height:min(10.5vh,40px);flex-direction:row;font-size:12px}
   #stops:before{display:none}
 }
+
+#use-note{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:clamp(12px,1.6vw,28px);display:flex;align-items:center;gap:12px;color:#e4c4bd;background:#0c0406d9;font-size:12px;line-height:1.5;letter-spacing:.06em;padding:6px 10px;border-radius:8px}
+#use-note a{color:#ffb499;text-decoration:none;padding:2px 0 2px 11px;border-left:1px solid #875447}
+#use-note a:hover,#use-note a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media(max-aspect-ratio:1/1), (max-width:708px){
+  #use-note{left:50%;transform:translateX(-50%);white-space:nowrap;bottom:auto;top:max(4px,env(safe-area-inset-top));font-size:11px;letter-spacing:.04em;padding:5px 8px}
+  #stage{top:calc(34px + env(safe-area-inset-top))}
+}
+@media(max-height:410px) and (min-aspect-ratio:3/2){
+  #use-note{bottom:max(5px,env(safe-area-inset-bottom));top:auto;left:5px;transform:none;font-size:10px;padding:4px 6px;gap:7px}
+  #stage{top:0}
+}
 </style>
 </head>
 <body>
@@ -69,6 +81,7 @@ svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.5;fill:none}
     <button id="plus" title="放大（+）" aria-label="放大"><svg viewBox="0 0 18 18"><path d="M1 9H17M9 1V17"/></svg></button>
   </div>
 </nav>
+<footer id="use-note"><span>免费分享，禁止商用</span><a id="downloads" href="https://github.com/zhangchuancheng/cosmic-triptych/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer" hidden>下载作品 ↗</a></footer>
 <script>
 'use strict';
 const stage=document.getElementById('stage'),art=document.getElementById('art');
@@ -84,6 +97,7 @@ let view={x:W/2,y:H/2,k:1}, here=0;
 const ctx=art.getContext('2d'), cover=new Image();
 const atlas='work/fall_atlas/';
 const online=location.protocol==='https:' || location.protocol==='http:';
+if(online)document.getElementById('downloads').hidden=false;
 const tiles=new Map();
 function offerRetry(label,action){
   if(!note.hidden && note.firstElementChild?.textContent===label)return;

@@ -6,6 +6,8 @@
 
 **[在线探索《不可抵达》](https://zhangchuancheng.github.io/cosmic-triptych/)**　·　[观看《回声》动画](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/echo-waves-4320.mp4)　·　[下载高清作品](https://github.com/zhangchuancheng/cosmic-triptych/releases/tag/v1.0.0)　·　[浏览创作资料](#制作资料)
 
+> [《文明的指纹 · 不可抵达》数字收藏包](https://github.com/zhangchuancheng/cosmic-triptych/releases/tag/v1.1.0)　**免费分享，禁止商用。**
+
 ## 01　回声 · ECHO
 
 宇航员抬起手。对面那片金色的波纹，已经映在他的面罩上。
@@ -27,9 +29,17 @@
 | 新城 | 双面城 | 不可抵达 |
 | :---: | :---: | :---: |
 | [![新城](gallery/newcity.jpg)](gallery/新城局部.jpg) | [![双面城](gallery/tide.jpg)](gallery/双面城局部.jpg) | [![不可抵达](gallery/fall.jpg)](gallery/不可抵达局部.jpg) |
-| [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/new-city-viewer.zip) | [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/double-city-viewer.zip) | [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/unreachable-viewer.zip) |
+| [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/new-city-viewer.zip) | [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/double-city-viewer.zip) | [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.1.0/unreachable-viewer.zip) |
 
 [打开《不可抵达》网页版](https://zhangchuancheng.github.io/cosmic-triptych/)，从「西北站」的发光穹顶出发，再点「回纹」，找找楼群里藏着的另一枚指纹。
+
+### 《不可抵达》数字收藏包
+
+[高清海报](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.1.0/unreachable-poster-8000.jpg)　·　[手机壁纸](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.1.0/unreachable-mobile-2160.jpg)　·　[电脑 4K](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.1.0/unreachable-desktop-4k.jpg)　·　[电脑 8K](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.1.0/unreachable-desktop-8k.jpg)　·　[离线浏览](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.1.0/unreachable-viewer.zip)
+
+[收藏包与校验值](https://github.com/zhangchuancheng/cosmic-triptych/releases/tag/v1.1.0)　·　[32000 × 48000 无损原图](#无损原图)　·　[作品说明](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.1.0/unreachable-readme-zh.txt)
+
+**免费分享，禁止商用。** 欢迎个人收藏、设置壁纸和非商业转载。转载请注明作者 zhangchuancheng、作品名，保留[原作链接](https://zhangchuancheng.github.io/cosmic-triptych/)和本声明。请勿售卖、收费分发，或将作品用于广告、商品及其他商业用途。
 
 点击表格中的海报查看局部。离线观看时，完整解压对应 ZIP 后打开其中的 HTML。滚轮或双指缩放，拖动平移，数字键 `1` 至 `8` 切换观察位置，`0` 回到全幅。图块保存在压缩包内的 `work` 子目录，请保持相对位置。
 
@@ -60,7 +70,7 @@
 
 把同一行的 `.001` 和 `.002` 以及 [join.py](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/join.py) 放进同一个文件夹，保持文件名不变。安装 Python 3.8 或更高版本后，在该文件夹执行 `python join.py`，Windows 也可以用 `py join.py`。脚本按顺序拼接文件，核对完整 PNG 的 SHA-256，保留分卷及已有原图。只看画面时，选离线看图包更省空间。
 
-[全部版本与下载校验值](https://github.com/zhangchuancheng/cosmic-triptych/releases/tag/v1.0.0)
+[初版发行包与下载校验值](https://github.com/zhangchuancheng/cosmic-triptych/releases/tag/v1.0.0)
 
 ## 制作资料
 
