@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回声 ECHO · 动态海报</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#020306;color:#fff6df;font:15px system-ui,sans-serif;overflow:hidden}
+video{display:block;width:100vw;height:100vh;height:100dvh;object-fit:contain;cursor:pointer;outline-offset:-3px}
+video:focus-visible{outline:1px solid #94cbffad;animation:focus-ring 1.3s ease-out forwards}
+@keyframes focus-ring{60%{outline-color:#94cbffad}to{outline-color:transparent}}
+button{position:fixed;bottom:max(4vh,16px);left:50%;transform:translateX(-50%);border:1px solid #ffffff4a;border-radius:30px;background:#050912d9;padding:12px 22px;color:inherit;font:inherit;cursor:pointer}
+button[hidden],p[hidden]{display:none}
+p{position:fixed;top:50%;width:100%;text-align:center}
+a{color:inherit}
+</style>
+<video poster="work/fine-check-0.jpg" autoplay loop muted playsinline preload="auto"
+       tabindex="0" aria-label="回声 · 点击或按空格键暂停和继续，双击全屏"></video>
+<button hidden>继续播放</button>
+<p hidden>浏览器未能播放视频。<a href="echo-waves-4320.mp4" download>保存原画 MP4</a></p>
+<script>
+const film=document.querySelector('video'), play=document.querySelector('button');
+const master='echo-waves-4320.mp4', compact='echo-waves-compatible.mp4';
+let full=!!film.canPlayType('video/mp4; codecs="av01.0.18H.08"');
+const resume=()=>film.play().catch(e=>{
+  if(!film.error && e.name!=='AbortError')play.hidden=false;
+});
+function fallback(){
+  if(!full)return;
+  full=false;
+  const at=film.currentTime;
+  film.src=compact;
+  film.addEventListener('loadedmetadata',()=>{if(at>0)film.currentTime=at%film.duration},{once:true});
+  resume();
+}
+const toggle=()=>film.paused ? resume() : film.pause();
+film.onplaying=()=>play.hidden=true;
+film.onpause=()=>play.hidden=!!film.error;
+film.onerror=()=>{
+  if(full)return fallback();
+  play.hidden=true;document.querySelector('p').hidden=false;
+};
+film.ontimeupdate=()=>{
+  if(!full || document.hidden || film.paused || film.seeking || !film.getVideoPlaybackQuality)return;
+  const q=film.getVideoPlaybackQuality();
+  if(q.totalVideoFrames>=90 && q.droppedVideoFrames>q.totalVideoFrames*.12)fallback();
+};
+film.onclick=play.onclick=toggle;
+film.ondblclick=()=>document.fullscreenElement ? document.exitFullscreen() : film.requestFullscreen();
+window.onkeydown=e=>{
+  if(e.code==='Space' || e.code==='Enter'){
+    e.preventDefault();
+    if(!e.repeat)toggle();
+  }
+};
+film.src=full?master:compact;
+resume();
+</script>
+</html>

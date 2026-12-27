@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>文明的指纹 · 双面城</title>
+<style>
+:root{color-scheme:dark;--ink:#ffe7cd;--muted:#d8c3b5;--line:#74554a;--light:#ffbd7e;--ground:#080406}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--ground);color:var(--ink);font:14px/1.4 "Microsoft YaHei","PingFang SC",sans-serif;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;touch-action:none;overflow:hidden;cursor:zoom-in}
+#stage[data-zoom]{cursor:grab}
+#stage[data-zoom]:active{cursor:grabbing}
+#art{display:block;width:100%;height:100%;pointer-events:none}
+#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80%;text-align:center;color:var(--muted);line-height:1.85}
+nav{position:fixed;right:clamp(14px,2vw,38px);top:50%;transform:translateY(-50%);padding:9px 4px 5px;background:#0c0707e6;border:1px solid #ffe1cb24;border-radius:18px;box-shadow:0 8px 36px #0002}
+button{cursor:pointer;background:none;color:var(--muted);border:none;font:inherit;position:relative;display:flex;align-items:center;gap:13px;justify-content:flex-start;height:clamp(35px,7.85vh,50px);padding:0 14px;letter-spacing:.08em;touch-action:manipulation;border-radius:11px;-webkit-tap-highlight-color:transparent}
+button:hover,button:focus-visible{color:var(--ink);background:#ffd3ad14}
+button:focus-visible{outline:2px solid var(--light)}
+button[aria-pressed="true"]{color:var(--light)}
+#stops{position:relative}
+#stops:before{content:"";position:absolute;top:5.5556%;bottom:5.5556%;left:18px;width:1px;background:var(--line)}
+#stops button{width:100%}
+#stops button:before{content:"";box-sizing:border-box;display:block;width:9px;height:9px;border-radius:50%;background:#130a08;border:1px solid #d4a68b;flex-shrink:0}
+#stops button[aria-pressed="true"]:before{background:var(--light);border-color:var(--ink);outline:1px solid #f9ba8e99;outline-offset:3px;box-shadow:0 0 13px 3px #ff723259}
+#zoom{display:flex;justify-content:center;border-top:1px solid #ffe1cb24;padding-top:5px;margin-top:4px}
+#zoom button{width:47px;height:42px;justify-content:center}
+#zoom button:disabled{color:#705951;cursor:default;background:none}
+svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.5;fill:none}
+@media(max-aspect-ratio:1/1), (max-height:380px), (max-width:708px){
+  #stage{bottom:calc(73px + env(safe-area-inset-bottom))}
+  nav{top:auto;bottom:calc(7px + env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);width:min(514px,calc(100% - 12px));padding:0 5px 1px;border-radius:15px}
+  #zoom{display:none}
+  #stops{display:flex}
+  #stops button{width:11.1111%;height:56px;white-space:nowrap;padding:0;gap:6px;justify-content:center;flex-direction:column;font-size:clamp(10px,2.96vw,14px);letter-spacing:0}
+  #stops:before{top:15px;left:5.5556%;right:5.5556%;height:1px;width:auto}
+}
+@media(max-height:380px) and (min-aspect-ratio: 3/2){
+  #stage{bottom:0}
+  nav{left:auto;right:8px;bottom:auto;top:50%;transform:translateY(-50%);width:72px;padding:4px}
+  #stops{display:block}
+  #stops button{width:100%;height:min(10.5vh,40px);flex-direction:row;font-size:12px}
+  #stops:before{display:none}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="文明的指纹，滚轮或双指缩放，拖动查看，双击放大或还原">
+  <div id="status" role="status">正在载入原画…</div>
+  <canvas id="art" role="img" aria-label="文明的指纹，红金色的城沿指纹排列，街道翻到背面，三条路盘旋汇成塔。"></canvas>
+</main>
+<nav aria-label="探索城市" hidden>
+  <!-- Centers are measured on the projected 4000 × 6000 reference plane. -->
+  <div id="stops">
+    <button title="还原全图（0）">全图</button>
+    <button data-x="2004" data-y="2545" data-view="457" title="合流塔（1）三条街沿塔身上升，在顶端相遇">合流塔</button>
+    <button data-x="1313" data-y="1972" data-view="420" title="西北站（2）">西北站</button>
+    <button data-x="3034" data-y="2481" data-view="420" title="东站（3）">东站</button>
+    <button data-x="2186" data-y="3660" data-view="420" title="南站（4）">南站</button>
+    <button data-x="974" data-y="3555" data-view="340" data-portrait="437" title="逆流廊（5）两条轨道穿过拱肋，交换了内外">逆流廊</button>
+    <button data-x="640" data-y="4180" data-view="302" data-portrait="411" title="背面街（6）在金线两侧，屋顶朝向相反的天空">背面街</button>
+    <button data-x="2983" data-y="1312" data-view="373" data-portrait="368" title="折光（7）极细的金属格栅在弯道处接住一束光">折光</button>
+    <button data-x="3266" data-y="3382" data-view="443" data-portrait="270" title="悬桥（8）透过悬索，可以看见下层的交通">悬桥</button>
+  </div>
+  <div id="zoom">
+    <button id="minus" title="缩小（−）" aria-label="缩小"><svg viewBox="0 0 18 18"><path d="M1 9H17"/></svg></button>
+    <button id="plus" title="放大（+）" aria-label="放大"><svg viewBox="0 0 18 18"><path d="M1 9H17M9 1V17"/></svg></button>
+  </div>
+</nav>
+<script>
+'use strict';
+const stage=document.getElementById('stage'),art=document.getElementById('art');
+const note=document.getElementById('status'),nav=document.querySelector('nav');
+const stops=[...document.querySelectorAll('#stops button')];
+const plus=document.getElementById('plus'),minus=document.getElementById('minus');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+const W=4000,H=6000;
+let w,h,fit,cap,ratio,ready=false,animation=0;
+let view={x:W/2,y:H/2,k:1}, here=0;
+// The cover and both detail levels share one 4000 × 6000 coordinate system.
+const ctx=art.getContext('2d'), cover=new Image();
+const atlas='work/tide_atlas/';
+const tiles=new Map();
+let frame=0,level=0,landing=false;
+function repaint(){
+  if(!frame)frame=requestAnimationFrame(paint);
+}
+function loadTile(key){
+  const tile={image:new Image(),ok:false};
+  tiles.set(key,tile);
+  tile.image.decoding='async';
+  tile.image.onload=()=>{tile.ok=true;repaint()};
+  tile.image.onerror=()=>{tile.failed=true;repaint()};
+  tile.image.src=atlas+key+'.jpg';
+  return tile;
+}
+function paint(){
+  frame=0;
+  const {x,y,k}=view;
+  const dx=art.width/w,dy=art.height/h;
+  const px=x0=>Math.round(art.width/2+(x0-x)*k*dx);
+  const py=y0=>Math.round(art.height/2+(y0-y)*k*dy);
+  const demand=k*ratio;
+  // Avoid decoding the entire 8k level at once on high-density displays.
+  const threshold=clamp(Math.sqrt(art.width*art.height/7500000),.5,1.1);
+  level=demand>threshold?(demand>1.88?4:2):0;
+  const visible=[],required=new Set();
+  let allReady=true,missing=false;
+  // Work in physical pixels and share the exact same rounded boundary between
+  // neighbours. This avoids fractional-pixel cracks on scaled desktop displays.
+  function gather(res,request){
+    const span=1000/res;
+    const loX=Math.max(0,Math.floor((x-w/(2*k))/span));
+    const hiX=Math.min(W/span,Math.ceil((x+w/(2*k))/span));
+    const loY=Math.max(0,Math.floor((y-h/(2*k))/span));
+    const hiY=Math.min(H/span,Math.ceil((y+h/(2*k))/span));
+    for(let j=loY;j<hiY;j++)for(let i=loX;i<hiX;i++){
+      const key=(res===2?'m':'')+i+'_'+j;
+      if(request)required.add(key);
+      let tile=tiles.get(key);
+      if(tile){
+        tiles.delete(key);tiles.set(key,tile);
+      }else if(request&&(!animation||landing)){
+        tile=loadTile(key);
+      }
+      if(!tile?.ok){
+        if(request){allReady=false;missing||=!!tile?.failed}
+        continue;
+      }
+      const x0=px(i*span),y0=py(j*span);
+      visible.push([tile.image,x0,y0,px((i+1)*span)-x0,py((j+1)*span)-y0]);
+    }
+  }
+  if(level)gather(level,true);
+  const n=visible.length;
+  if(!allReady&&level===4)gather(2,false);
+  ctx.clearRect(0,0,art.width,art.height);
+  ctx.imageSmoothingQuality=animation?'low':'medium';
+  // Keep the previous lower-resolution layer visible until all finer tiles decode.
+  if(!level||!allReady){
+    ctx.drawImage(cover,px(0),py(0),px(W)-px(0),py(H)-py(0));
+    for(let i=n;i<visible.length;i++)ctx.drawImage(...visible[i]);
+  }
+  for(let i=0;i<n;i++)ctx.drawImage(...visible[i]);
+  // Never evict an in-flight request still needed by this frame.
+  for(const key of tiles.keys()){
+    if(tiles.size<=32)break;
+    if(!required.has(key))tiles.delete(key);
+  }
+  art.dataset.level=level;
+  art.dataset.complete=allReady?'yes':'no';
+  if(missing&&!allReady&&!animation){
+    note.textContent='部分细节未载入，请检查 work/tide_atlas 文件夹是否完整。';
+    note.hidden=false;
+  }else note.hidden=true;
+}
+function draw(x,y,k){
+  k=clamp(k,fit,cap);
+  const rx=Math.min(W/2,w/(2*k)),ry=Math.min(H/2,h/(2*k));
+  x=clamp(x,rx,W-rx); y=clamp(y,ry,H-ry);
+  view={x,y,k};
+  repaint();
+  const full=k<=fit*1.00001;
+  stage.toggleAttribute('data-zoom',!full);
+  minus.disabled=full; plus.disabled=k>=cap-.00001;
+  for(let i=0;i<stops.length;i++)stops[i].setAttribute('aria-pressed',String(full?i===0:i===here));
+}
+function stop(){cancelAnimationFrame(animation);animation=0;here=-1;if(ready)repaint()}
+function fly(x,y,k){
+  const from=view;
+  const start=performance.now(),duration=motion.matches?0:480;
+  if(!duration){draw(x,y,k);return}
+  function tick(now){
+    const t=clamp((now-start)/duration,0,1),u=t*t*(3-2*t);
+    landing=t>.88;
+    const z=from.k*Math.pow(k/from.k,u);
+    const v=Math.abs(k-from.k)<.00001?u:(1-from.k/z)/(1-from.k/k);
+    draw(from.x+(x-from.x)*v,from.y+(y-from.y)*v,z);
+    if(t<1)animation=requestAnimationFrame(tick);
+    else animation=0;
+  }
+  animation=requestAnimationFrame(tick);
+}
+function visit(i,animate=true){
+  if(!ready)return;
+  stop(); here=i;
+  const a=stops[i].dataset;
+  const k=i===0?fit:clamp(Math.min(w,h)/Number(w<h && a.portrait ? a.portrait : a.view),fit,cap);
+  (animate?fly:draw)(+a.x||W/2,+a.y||H/2,k);
+}
+function resize(){
+  if(!ready)return;
+  const prev=here;
+  stop();
+  w=stage.clientWidth; h=stage.clientHeight;
+  ratio=Math.min(window.devicePixelRatio||1,Math.sqrt(12582912/(w*h)));
+  art.width=Math.max(1,Math.round(w*ratio));
+  art.height=Math.max(1,Math.round(h*ratio));
+  fit=Math.min(w/W,h/H);cap=Math.max(fit,12/ratio);
+  if(prev>=0)visit(prev,false);
+  else draw(view.x,view.y,view.k);
+}
+function change(factor,x=w/2,y=h/2,destX=x,destY=y){
+  if(!ready)return;
+  stop();
+  const k=clamp(view.k*factor,fit,cap);
+  draw(view.x+(x-w/2)/view.k-(destX-w/2)/k,view.y+(y-h/2)/view.k-(destY-h/2)/k,k);
+  if(k===fit)here=0;
+}
+function focusAt(x,y){
+  if(!ready)return;
+  if(view.k>fit*2.5){visit(0);return}
+  stop();
+  fly(view.x+(x-w/2)/view.k,view.y+(y-h/2)/view.k,Math.min(cap,Math.max(fit*4,Math.min(w,h)/680)));
+}
+stops.forEach((el,i)=>el.onclick=()=>visit(i));
+minus.onclick=()=>change(1/1.5); plus.onclick=()=>change(1.5);
+stage.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const factor=e.deltaMode===1?15:e.deltaMode===2?h:1;
+  change(Math.exp(-clamp(e.deltaY*factor*(e.ctrlKey ? .009 : .0022),-1,1)),e.clientX,e.clientY);
+},{passive:false});
+const touches=new Map();
+let tap=null,lastTap=null;
+function gesture(){
+  const [a,b]=touches.values();
+  if(!b)return {...a,span:1};
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+stage.addEventListener('pointerdown',e=>{
+  if(!ready||e.button!==0)return;
+  if(animation)stop();
+  stage.setPointerCapture(e.pointerId);
+  const p={x:e.clientX,y:e.clientY};
+  touches.set(e.pointerId,p);
+  tap=touches.size===1?{...p,t:performance.now()}:null;
+  if(!tap)lastTap=null;
+});
+stage.addEventListener('pointermove',e=>{
+  if(!touches.has(e.pointerId))return;
+  const old=gesture(),p={x:e.clientX,y:e.clientY};
+  touches.set(e.pointerId,p);
+  if(tap&&Math.hypot(p.x-tap.x,p.y-tap.y)<4)return;
+  tap=null;
+  const next=gesture();
+  change(next.span/old.span,old.x,old.y,next.x,next.y);
+});
+function release(e){
+  if(!touches.delete(e.pointerId))return;
+  if(e.type==='pointerup'&&tap&&performance.now()-tap.t<300){
+    if(lastTap&&tap.t-lastTap.t<360&&Math.hypot(tap.x-lastTap.x,tap.y-lastTap.y)<22){
+      focusAt(tap.x,tap.y);
+      lastTap=null;
+    }else lastTap=tap;
+  }else lastTap=null;
+  tap=null;
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,release);
+addEventListener('keydown',e=>{
+  if(!ready||e.ctrlKey||e.altKey||e.metaKey)return;
+  const offsets={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(e.key==='Escape'||e.key==='Home'||/^[0-8]$/.test(e.key)){
+    const i=Number(e.key)||0;
+    if(nav.contains(document.activeElement))stops[i].focus({preventScroll:true});
+    visit(i);
+  }
+  else if(e.key==='+'||e.key==='=')change(1.5);
+  else if(e.key==='-')change(1/1.5);
+  else if(offsets[e.key]){
+    const [dx,dy]=offsets[e.key];
+    change(1,w/2,h/2,w*(.5-dx*.12),h*(.5-dy*.12));
+  }else return;
+  e.preventDefault();
+});
+new ResizeObserver(resize).observe(stage);
+cover.onload=()=>{
+  ready=true;resize();nav.hidden=false;
+};
+cover.onerror=()=>{note.textContent='未能打开原画。请保留与本页同级的 work/tide_atlas 文件夹，再刷新。'};
+cover.src=atlas+'cover.jpg';
+</script>
+</body>
+</html>
+

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>回声 ECHO · 超清原画</title>
+<style>
+:root{color-scheme:dark;--ink:#fff8e4;--muted:#c3ccda;--light:#fff1d3;--ground:#010308;--cool:#6edfff;--warm:#ffbf65;--route:90deg;--point:#b9cbdb}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--ground);color:var(--ink);font:14px/1.4 "Microsoft YaHei","PingFang SC",sans-serif;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;touch-action:none;overflow:hidden;cursor:zoom-in}
+#stage[data-zoom]{cursor:grab}
+#stage[data-zoom]:active{cursor:grabbing}
+#art{display:block;width:100%;height:100%;pointer-events:none}
+#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80%;text-align:center;color:var(--muted);line-height:1.85}
+nav{position:fixed;right:clamp(14px,2vw,38px);top:50%;transform:translateY(-50%);padding:9px 4px 5px;background:linear-gradient(176deg,#071126ed 2%,#050812ee 52%,#100c09ed 100%);border:1px solid #deeeff26;border-radius:18px;box-shadow:0 8px 34px #0003}
+button{cursor:pointer;background:none;color:var(--muted);border:none;font:inherit;position:relative;display:flex;align-items:center;gap:13px;justify-content:flex-start;height:clamp(35px,7.85vh,50px);padding:0 14px;letter-spacing:.08em;touch-action:manipulation;border-radius:11px;-webkit-tap-highlight-color:transparent}
+button:hover,button:focus-visible{color:var(--ink);background:#e7f6ff10}
+button:focus-visible{outline:1px solid var(--light);outline-offset:-1px}
+button[aria-pressed="true"]{color:var(--point);background:#f5fcff08}
+#stops{position:relative;--route:180deg}
+#stops button:nth-child(-n+2){--point:#ffefd2}
+#stops button:nth-child(n+3):nth-child(-n+5){--point:var(--cool)}
+#stops button:nth-child(6){--point:#fff}
+#stops button:nth-child(n+7){--point:var(--warm)}
+#stops:before{content:"";position:absolute;top:5.5556%;bottom:5.5556%;left:18px;width:1px;background:linear-gradient(var(--route),#dbe5fc40,#4eacc599 35%,#f7f8ff9e 61%,#ffaf5099)}
+#stops button{width:100%}
+#stops button:before{content:"";box-sizing:border-box;display:block;width:9px;height:9px;border-radius:50%;background:#050b18;color:var(--point);border:1px solid var(--point);flex-shrink:0}
+#stops button[aria-pressed="true"]:before{background:var(--point);border-color:#fff9e7;outline:1px solid currentColor;outline-offset:3px;box-shadow:0 0 11px currentColor}
+#stops button[aria-pressed="false"]:before{box-shadow:inset 0 0 0 1px #010106;opacity:.74}
+#zoom{display:flex;justify-content:center;border-top:1px solid #deeeff26;padding-top:5px;margin-top:4px}
+#zoom button{width:47px;height:42px;justify-content:center}
+#zoom button:disabled{color:#4e5e70;cursor:default;background:none}
+svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.5;fill:none}
+@media(max-aspect-ratio:1/1), (max-height:410px), (max-width:708px){
+  #stage{bottom:calc(73px + env(safe-area-inset-bottom))}
+  nav{top:auto;bottom:calc(7px + env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);width:min(514px,calc(100% - 12px));padding:0 5px 1px;border-radius:15px}
+  #zoom{display:none}
+  #stops{display:flex;--route:90deg}
+  #stops button{width:11.1111%;height:56px;white-space:nowrap;padding:0;gap:6px;justify-content:center;flex-direction:column;font-size:clamp(10px,2.96vw,14px);letter-spacing:0}
+  #stops:before{top:15px;left:5.5556%;right:5.5556%;height:1px;width:auto}
+}
+@media(max-height:410px) and (min-aspect-ratio: 3/2){
+  #stage{bottom:0}
+  nav{left:auto;right:8px;bottom:auto;top:50%;transform:translateY(-50%);width:72px;padding:4px}
+  #stops{display:block}
+  #stops button{width:100%;height:min(10.5vh,40px);flex-direction:row;font-size:12px}
+  #stops:before{display:none}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="回声，滚轮或双指缩放，拖动查看，双击放大或还原">
+  <div id="status" role="status">正在载入原画…</div>
+  <canvas id="art" role="img" aria-label="深空中的宇航员向晶体生命伸手，两者发出的蓝色与金色波纹在中央交汇。"></canvas>
+</main>
+<nav aria-label="探索回声" hidden>
+  <!-- Centers are measured on the projected 4000 × 6000 reference plane. -->
+  <div id="stops">
+    <button title="还原全幅（0）">全幅</button>
+    <button data-x="2000" data-y="2750" data-w="2080" data-h="1560" title="相望（1）">相望</button>
+    <button data-x="1414" data-y="3177" data-w="406" data-h="552" title="宇航员（2）">宇航员</button>
+    <button data-x="1457" data-y="3036" data-w="268" data-h="176" title="指尖（3）">指尖</button>
+    <button data-x="1550" data-y="4245" data-view="1130" data-portrait="835" title="蓝潮（4）">蓝潮</button>
+    <button data-x="2020" data-y="2740" data-view="552" data-portrait="525" title="交汇（5）">交汇</button>
+    <button data-x="2260" data-y="1100" data-view="1100" data-portrait="842" title="金潮（6）">金潮</button>
+    <button data-x="2579" data-y="2352" data-w="469" data-h="405" title="晶体生命（7）">晶体</button>
+    <button data-x="2600" data-y="2349" data-w="178" data-h="138" title="棱面（8）">棱面</button>
+  </div>
+  <div id="zoom">
+    <button id="minus" title="缩小（−）" aria-label="缩小"><svg viewBox="0 0 18 18"><path d="M1 9H17"/></svg></button>
+    <button id="plus" title="放大（+）" aria-label="放大"><svg viewBox="0 0 18 18"><path d="M1 9H17M9 1V17"/></svg></button>
+  </div>
+</nav>
+<script>
+'use strict';
+const stage=document.getElementById('stage'),art=document.getElementById('art');
+const note=document.getElementById('status'),nav=document.querySelector('nav');
+const stops=[...document.querySelectorAll('#stops button')];
+const plus=document.getElementById('plus'),minus=document.getElementById('minus');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+const W=4000,H=6000;
+let w,h,fit,cap,ratio,ready=false,animation=0;
+let view={x:W/2,y:H/2,k:1}, here=0;
+// Each 4000 × 6000 design unit spans ½, 2, 4 or 8 pixels at the four image levels.
+const ctx=art.getContext('2d'), cover=new Image();
+const atlas='work/echo32_atlas/';
+const tiles=new Map();
+const prefix={2:'m',4:'',8:'u'};
+let frame=0,level=0;
+function repaint(){
+  if(!frame)frame=requestAnimationFrame(paint);
+}
+function loadTile(key){
+  const tile={image:new Image(),ok:false};
+  tiles.set(key,tile);
+  tile.image.decoding='async';
+  tile.image.onload=()=>{tile.ok=true;repaint()};
+  tile.image.onerror=()=>{tile.failed=true;repaint()};
+  tile.image.src=atlas+key+'.jpg';
+  return tile;
+}
+function detail(k){
+  const demand=k*ratio;
+  // Switch when the previous level reaches native pixel scale. On high-DPI
+  // screens delay the first jump to avoid decoding a full 8k layer at once.
+  const threshold=clamp(Math.sqrt(art.width*art.height/7500000),.5,1.1);
+  return demand>3.88?8:demand>1.88?4:demand>threshold?2:0;
+}
+function eachVisible({x,y,k},res,fn){
+  const span=1000/res;
+  const loX=Math.max(0,Math.floor((x-w/(2*k))/span));
+  const hiX=Math.min(W/span,Math.ceil((x+w/(2*k))/span));
+  const loY=Math.max(0,Math.floor((y-h/(2*k))/span));
+  const hiY=Math.min(H/span,Math.ceil((y+h/(2*k))/span));
+  for(let j=loY;j<hiY;j++)for(let i=loX;i<hiX;i++)
+    fn(prefix[res]+i+'_'+j,i*span,j*span,span);
+}
+function paint(){
+  frame=0;
+  const {x,y,k}=view;
+  const dx=art.width/w,dy=art.height/h;
+  const px=x0=>Math.round(art.width/2+(x0-x)*k*dx);
+  const py=y0=>Math.round(art.height/2+(y0-y)*k*dy);
+  level=detail(k);
+  const required=new Set(),visible=[];
+  let allReady=true,missing=false;
+  // All adjacent tiles share the exact same rounded edge in device pixels.
+  function gather(res,request){
+    eachVisible(view,res,(key,left,top,span)=>{
+      if(request)required.add(key);
+      let tile=tiles.get(key);
+      if(tile){
+        tiles.delete(key);tiles.set(key,tile);
+      }else if(request&&!animation){
+        tile=loadTile(key);
+      }
+      if(!tile?.ok){
+        if(request){allReady=false;missing||=!!tile?.failed}
+        return;
+      }
+      const x0=px(left),y0=py(top);
+      visible.push([tile.image,x0,y0,px(left+span)-x0,py(top+span)-y0]);
+    });
+  }
+  if(level)gather(level,true);
+  const n=visible.length;
+  if(!allReady)for(let res=2;res<level;res*=2)gather(res,false);
+  ctx.clearRect(0,0,art.width,art.height);
+  ctx.imageSmoothingQuality=animation?'low':'medium';
+  if(!level||!allReady){
+    ctx.drawImage(cover,px(0),py(0),px(W)-px(0),py(H)-py(0));
+    for(let i=n;i<visible.length;i++)ctx.drawImage(...visible[i]);
+  }
+  for(let i=0;i<n;i++)ctx.drawImage(...visible[i]);
+  // An animated hop decodes the destination once, skipping all tiles between.
+  if(!animation)for(const key of tiles.keys()){
+    if(tiles.size<=32)break;
+    if(!required.has(key))tiles.delete(key);
+  }
+  art.dataset.level=level;
+  art.dataset.complete=allReady?'yes':'no';
+  if(missing&&!allReady&&!animation){
+    note.textContent='部分细节未载入，请检查 work/echo32_atlas 文件夹是否完整。';
+    note.hidden=false;
+  }else note.hidden=true;
+}
+function draw(x,y,k){
+  k=clamp(k,fit,cap);
+  const rx=Math.min(W/2,w/(2*k)),ry=Math.min(H/2,h/(2*k));
+  x=clamp(x,rx,W-rx); y=clamp(y,ry,H-ry);
+  view={x,y,k};
+  repaint();
+  const full=k<=fit*1.00001;
+  stage.toggleAttribute('data-zoom',!full);
+  minus.disabled=full; plus.disabled=k>=cap-.00001;
+  for(let i=0;i<stops.length;i++)stops[i].setAttribute('aria-pressed',String(full?i===0:i===here));
+}
+function stop(){cancelAnimationFrame(animation);animation=0;here=-1;if(ready)repaint()}
+function fly(x,y,k){
+  const from=view;
+  const separation=Math.hypot(from.x-x,from.y-y);
+  const middle=clamp(Math.min(w,h)*1.4/Math.max(1,separation),fit,Math.min(k,from.k));
+  const pullBack=middle<.70*Math.min(k,from.k);
+  const start=performance.now(),duration=motion.matches?0:pullBack?665:485;
+  if(!duration){draw(x,y,k);return}
+  let prefetched=false;
+  function tick(now){
+    const t=clamp((now-start)/duration,0,1),u=t*t*(3-2*t);
+    if(t>.70&&!prefetched){
+      prefetched=true;
+      const res=detail(k);
+      if(res)eachVisible({x,y,k},res,key=>{if(!tiles.has(key))loadTile(key)});
+    }
+    if(pullBack){
+      const a=(u<=.5?u:1-u)*2;
+      const b=u<.5?from.k:k;
+      const m=clamp((u-.18)/.64,0,1),s=m*m*(3-2*m);
+      draw(from.x+(x-from.x)*s,from.y+(y-from.y)*s,b*Math.pow(middle/b,a*(2-a)));
+    }else{
+      const z=from.k*Math.pow(k/from.k,u);
+      const v=Math.abs(k-from.k)<.00001?u:(1-from.k/z)/(1-from.k/k);
+      draw(from.x+(x-from.x)*v,from.y+(y-from.y)*v,z);
+    }
+    if(t<1)animation=requestAnimationFrame(tick);
+    else animation=0;
+  }
+  animation=requestAnimationFrame(tick);
+}
+function visit(i,animate=true){
+  if(!ready)return;
+  stop(); here=i;
+  const a=stops[i].dataset;
+  // Characters need both axes in the frame. Wave details use a short-edge
+  // span so the arcs can extend off-screen without picking up the typography.
+  const scale=a.w?Math.min(w/a.w,h/a.h):Math.min(w,h)/Number(w<h && a.portrait ? a.portrait : a.view);
+  let k=i===0?fit:clamp(scale,fit,cap);
+  if(i===4||i===6)k=Math.max(k,h/1920);
+  if(i===5)k=Math.max(k,w/880,h/1140);
+  (animate?fly:draw)(+a.x||W/2,+a.y||H/2,k);
+}
+function resize(){
+  if(!ready)return;
+  const prev=here;
+  stop();
+  w=stage.clientWidth; h=stage.clientHeight;
+  ratio=Math.min(window.devicePixelRatio||1,Math.sqrt(12582912/(w*h)));
+  art.width=Math.max(1,Math.round(w*ratio));
+  art.height=Math.max(1,Math.round(h*ratio));
+  fit=Math.min(w/W,h/H);cap=Math.max(fit,24/ratio);
+  if(prev>=0)visit(prev,false);
+  else draw(view.x,view.y,view.k);
+}
+function change(factor,x=w/2,y=h/2,destX=x,destY=y){
+  if(!ready)return;
+  stop();
+  const k=clamp(view.k*factor,fit,cap);
+  draw(view.x+(x-w/2)/view.k-(destX-w/2)/k,view.y+(y-h/2)/view.k-(destY-h/2)/k,k);
+  if(k===fit)here=0;
+}
+function focusAt(x,y){
+  if(!ready)return;
+  if(view.k>fit*2.5){visit(0);return}
+  stop();
+  fly(view.x+(x-w/2)/view.k,view.y+(y-h/2)/view.k,Math.min(cap,Math.max(fit*4,Math.min(w,h)/680)));
+}
+stops.forEach((el,i)=>el.onclick=()=>visit(i));
+minus.onclick=()=>change(1/1.5); plus.onclick=()=>change(1.5);
+stage.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const factor=e.deltaMode===1?15:e.deltaMode===2?h:1;
+  change(Math.exp(-clamp(e.deltaY*factor*(e.ctrlKey ? .009 : .0022),-1,1)),e.clientX,e.clientY);
+},{passive:false});
+const touches=new Map();
+let tap=null,lastTap=null;
+function gesture(){
+  const [a,b]=touches.values();
+  if(!b)return {...a,span:1};
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+stage.addEventListener('pointerdown',e=>{
+  if(!ready||e.button!==0)return;
+  if(animation)stop();
+  stage.setPointerCapture(e.pointerId);
+  const p={x:e.clientX,y:e.clientY};
+  touches.set(e.pointerId,p);
+  tap=touches.size===1?{...p,t:performance.now()}:null;
+  if(!tap)lastTap=null;
+});
+stage.addEventListener('pointermove',e=>{
+  if(!touches.has(e.pointerId))return;
+  const old=gesture(),p={x:e.clientX,y:e.clientY};
+  touches.set(e.pointerId,p);
+  if(tap&&Math.hypot(p.x-tap.x,p.y-tap.y)<4)return;
+  tap=null;
+  const next=gesture();
+  change(next.span/old.span,old.x,old.y,next.x,next.y);
+});
+function release(e){
+  if(!touches.delete(e.pointerId))return;
+  if(e.type==='pointerup'&&tap&&performance.now()-tap.t<300){
+    if(lastTap&&tap.t-lastTap.t<360&&Math.hypot(tap.x-lastTap.x,tap.y-lastTap.y)<22){
+      focusAt(tap.x,tap.y);
+      lastTap=null;
+    }else lastTap=tap;
+  }else lastTap=null;
+  tap=null;
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,release);
+addEventListener('keydown',e=>{
+  if(!ready||e.ctrlKey||e.altKey||e.metaKey)return;
+  const offsets={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(e.key==='Escape'||e.key==='Home'||/^[0-8]$/.test(e.key)){
+    const i=Number(e.key)||0;
+    if(nav.contains(document.activeElement))stops[i].focus({preventScroll:true});
+    visit(i);
+  }
+  else if(e.key==='+'||e.key==='=')change(1.5);
+  else if(e.key==='-')change(1/1.5);
+  else if(offsets[e.key]){
+    const [dx,dy]=offsets[e.key];
+    change(1,w/2,h/2,w*(.5-dx*.12),h*(.5-dy*.12));
+  }else return;
+  e.preventDefault();
+});
+new ResizeObserver(resize).observe(stage);
+cover.onload=()=>{
+  ready=true;resize();nav.hidden=false;
+};
+cover.onerror=()=>{note.textContent='未能打开原画。请保留与本页同级的 work/echo32_atlas 文件夹，再刷新。'};
+cover.src=atlas+'cover.jpg';
+</script>
+</body>
+</html>
