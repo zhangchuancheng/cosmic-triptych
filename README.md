@@ -4,7 +4,7 @@
 
 如果文明可以被听见、被辨认，也会留下遗骸，它们会是什么样子？
 
-[观看《回声》动画](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/echo-waves-4320.mp4)　·　[下载高清作品](https://github.com/zhangchuancheng/cosmic-triptych/releases/tag/v1.0.0)　·　[浏览创作资料](#制作资料)
+**[在线探索《不可抵达》](https://zhangchuancheng.github.io/cosmic-triptych/)**　·　[观看《回声》动画](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/echo-waves-4320.mp4)　·　[下载高清作品](https://github.com/zhangchuancheng/cosmic-triptych/releases/tag/v1.0.0)　·　[浏览创作资料](#制作资料)
 
 ## 01　回声 · ECHO
 
@@ -29,7 +29,9 @@
 | [![新城](gallery/newcity.jpg)](gallery/新城局部.jpg) | [![双面城](gallery/tide.jpg)](gallery/双面城局部.jpg) | [![不可抵达](gallery/fall.jpg)](gallery/不可抵达局部.jpg) |
 | [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/new-city-viewer.zip) | [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/double-city-viewer.zip) | [离线看图包](https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/unreachable-viewer.zip) |
 
-点击海报查看局部。要自由探索，下载对应 ZIP 并完整解压，打开其中的 HTML。滚轮或双指缩放，拖动平移，数字键 `1` 至 `8` 切换观察位置，`0` 回到全幅。图块保存在压缩包内的 `work` 子目录，请保持相对位置。
+[打开《不可抵达》网页版](https://zhangchuancheng.github.io/cosmic-triptych/)，从「西北站」的发光穹顶出发，再点「回纹」，找找楼群里藏着的另一枚指纹。
+
+点击表格中的海报查看局部。离线观看时，完整解压对应 ZIP 后打开其中的 HTML。滚轮或双指缩放，拖动平移，数字键 `1` 至 `8` 切换观察位置，`0` 回到全幅。图块保存在压缩包内的 `work` 子目录，请保持相对位置。
 
 ## 03　时间的尸骸 · THE BONES OF TIME
 
