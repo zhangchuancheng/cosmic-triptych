@@ -1,0 +1,50 @@
+name: Publish Unreachable
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify and unpack the released atlas
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --silent --show-error \
+            https://github.com/zhangchuancheng/cosmic-triptych/releases/download/v1.0.0/unreachable-viewer.zip -o atlas.zip
+          echo '02e4725ddc6c655a76fbc4249e36a0a19227dcd5e2dd00591914e658403d4026  atlas.zip' | sha256sum --check
+          unzip -q atlas.zip 'work/fall_atlas/*.jpg'
+      - name: Prepare multi-resolution JPEGs and the viewer
+        run: |
+          npm install --no-save --no-audit --no-fund --package-lock=false --ignore-scripts sharp@0.34.5
+          node src/pages.cjs "$RUNNER_TEMP/work/fall_atlas" "_site"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

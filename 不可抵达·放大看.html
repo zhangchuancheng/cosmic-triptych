@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="一座藏在指纹里的城市。放大 32000 × 48000 像素的《不可抵达》，沿着光轨探索深心、西北站、双叶塔与悬桥。">
 <title>文明的指纹 · 不可抵达</title>
 <style>
 :root{color-scheme:dark;--ink:#fff0e8;--muted:#dfc7c1;--line:#79453c;--light:#ffa789;--ground:#070305}
@@ -13,6 +14,7 @@ body{margin:0;overflow:hidden;background:var(--ground);color:var(--ink);font:14p
 #stage[data-zoom]:active{cursor:grabbing}
 #art{display:block;width:100%;height:100%;pointer-events:none}
 #status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80%;text-align:center;color:var(--muted);line-height:1.85}
+#status button{display:inline-flex;background:#160a0bf2;box-shadow:0 0 0 1px #f8bcad40;font-size:14px;letter-spacing:normal;height:44px}
 nav{position:fixed;right:clamp(14px,2vw,38px);top:50%;transform:translateY(-50%);padding:9px 4px 5px;background:linear-gradient(165deg,#1b0b0bec,#0d0505f2);border:1px solid #f8bcad30;border-radius:16px;box-shadow:0 6px 28px #12030233}
 button{cursor:pointer;background:none;color:var(--muted);border:none;font:inherit;position:relative;display:flex;align-items:center;gap:13px;justify-content:flex-start;height:clamp(35px,7.85vh,50px);padding:0 14px;letter-spacing:.08em;touch-action:manipulation;border-radius:11px;-webkit-tap-highlight-color:transparent}
 button:hover,button:focus-visible{color:var(--ink);background:#ff877412}
@@ -81,7 +83,17 @@ let view={x:W/2,y:H/2,k:1}, here=0;
 // Each 4000 × 6000 design unit spans ½, 2, 4 or 8 pixels at the four image levels.
 const ctx=art.getContext('2d'), cover=new Image();
 const atlas='work/fall_atlas/';
+const online=location.protocol==='https:' || location.protocol==='http:';
 const tiles=new Map();
+function offerRetry(label,action){
+  if(!note.hidden && note.firstElementChild?.textContent===label)return;
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onpointerdown=e=>e.stopPropagation();
+  button.onclick=()=>{note.hidden=true;action()};
+  note.replaceChildren(button);
+  note.hidden=false;
+}
 const prefix={2:'m',4:'',8:'u'};
 let frame=0,level=0;
 function repaint(){
@@ -92,7 +104,17 @@ function loadTile(key){
   tiles.set(key,tile);
   tile.image.decoding='async';
   tile.image.onload=()=>{tile.ok=true;repaint()};
-  tile.image.onerror=()=>{tile.failed=true;repaint()};
+  let retries=0;
+  tile.image.onerror=()=>{
+    if(online && retries<2){
+      const attempt=++retries;
+      setTimeout(()=>{
+        if(tiles.get(key)===tile)tile.image.src=atlas+key+'.jpg?retry='+attempt;
+      },450*attempt);
+      return;
+    }
+    tile.failed=true;repaint();
+  };
   tile.image.src=atlas+key+'.jpg';
   return tile;
 }
@@ -157,8 +179,15 @@ function paint(){
   art.dataset.level=level;
   art.dataset.complete=allReady?'yes':'no';
   if(missing&&!allReady&&!animation){
-    note.textContent='部分细节未载入，请检查 work/fall_atlas 文件夹是否完整。';
-    note.hidden=false;
+    if(online){
+      offerRetry('重新加载细节',()=>{
+        for(const [key,tile] of tiles)if(tile.failed)tiles.delete(key);
+        repaint();
+      });
+    }else{
+      note.textContent='部分细节未载入，请检查 work/fall_atlas 文件夹是否完整。';
+      note.hidden=false;
+    }
   }else note.hidden=true;
 }
 function draw(x,y,k){
@@ -298,8 +327,19 @@ new ResizeObserver(resize).observe(stage);
 cover.onload=()=>{
   ready=true;resize();nav.hidden=false;
 };
-cover.onerror=()=>{note.textContent='未能打开原画。请保留与本页同级的 work/fall_atlas 文件夹，再刷新。'};
-cover.src=atlas+'cover.jpg';
+const compact=online && innerWidth<=720 && innerHeight>innerWidth;
+let alternate=online;
+cover.onerror=()=>{
+  if(!online){note.textContent='未能打开原画。请保留与本页同级的 work/fall_atlas 文件夹，再刷新。';return}
+  if(alternate){
+    alternate=false;
+    cover.src=atlas+(compact?'cover.jpg':'preview.jpg');
+    return;
+  }
+  offerRetry('重新加载全图',()=>location.reload());
+};
+cover.fetchPriority='high';
+cover.src=atlas+(compact?'preview.jpg':'cover.jpg');
 </script>
 </body>
 </html>
